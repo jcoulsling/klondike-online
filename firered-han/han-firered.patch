@@ -18890,10 +18890,10 @@ index 0000000..1a0ba8b
 +	.byte 0
 diff --git a/data/maps/HanWildArea/map.json b/data/maps/HanWildArea/map.json
 new file mode 100644
-index 0000000..de600ad
+index 0000000..b81db4a
 --- /dev/null
 +++ b/data/maps/HanWildArea/map.json
-@@ -0,0 +1,442 @@
+@@ -0,0 +1,470 @@
 +{
 +  "id": "MAP_HAN_WILD_AREA",
 +  "name": "HanWildArea",
@@ -19333,7 +19333,35 @@ index 0000000..de600ad
 +    }
 +  ],
 +  "warp_events": [],
-+  "coord_events": [],
++  "coord_events": [
++    {
++      "type": "trigger",
++      "x": 8,
++      "y": 72,
++      "elevation": 0,
++      "var": "VAR_TEMP_F",
++      "var_value": "0",
++      "script": "HanArena_EventScript_Leave"
++    },
++    {
++      "type": "trigger",
++      "x": 8,
++      "y": 73,
++      "elevation": 0,
++      "var": "VAR_TEMP_F",
++      "var_value": "0",
++      "script": "HanArena_EventScript_Leave"
++    },
++    {
++      "type": "trigger",
++      "x": 8,
++      "y": 74,
++      "elevation": 0,
++      "var": "VAR_TEMP_F",
++      "var_value": "0",
++      "script": "HanArena_EventScript_Leave"
++    }
++  ],
 +  "bg_events": []
 +}
 \ No newline at end of file
@@ -59145,10 +59173,10 @@ index fc2998f..2cf58b9 100644
  	.string "Light is filtering down from above.\n"
 diff --git a/data/scripts/han_arena.inc b/data/scripts/han_arena.inc
 new file mode 100644
-index 0000000..29487e3
+index 0000000..cf1fb37
 --- /dev/null
 +++ b/data/scripts/han_arena.inc
-@@ -0,0 +1,84 @@
+@@ -0,0 +1,102 @@
 +@ The Dash Arena (Wild Area map): item balls and the merchants. Made by arena/gen_objects.py.
 +
 +HanArena_EventScript_Item0::
@@ -59233,9 +59261,27 @@ index 0000000..29487e3
 +	.2byte ITEM_PP_UP
 +	.2byte ITEM_RARE_CANDY
 +	.2byte ITEM_NONE
++
++@ The way out: three tiles west of the Radiant ancient. Stepping on one asks, then goes back to Route 124.
++HanArena_EventScript_Leave::
++	lockall
++	msgbox HanArena_Text_Leave, MSGBOX_YESNO
++	compare VAR_RESULT, YES
++	goto_if_eq HanArena_EventScript_LeaveYes
++	releaseall
++	end
++
++HanArena_EventScript_LeaveYes::
++	warp MAP_ROUTE124, 255, 52, 1
++	waitstate
++	end
++
++HanArena_Text_Leave:
++	.string "Han text to come.\n"
++	.string "Leave the arena?$"
 diff --git a/data/scripts/han_cheat.inc b/data/scripts/han_cheat.inc
 new file mode 100644
-index 0000000..7efbadf
+index 0000000..3599d2e
 --- /dev/null
 +++ b/data/scripts/han_cheat.inc
 @@ -0,0 +1,21 @@
@@ -59256,13 +59302,13 @@ index 0000000..7efbadf
 +	.string "Setting up ROWAN...$"
 +
 +EventScript_HanCheatWildArea::
-+	warp MAP_HAN_WILD_AREA, 255, 5, 54
++	warp MAP_HAN_WILD_AREA, 255, 14, 73
 +	waitstate
 +	end
 +
 diff --git a/data/scripts/han_hoenn.inc b/data/scripts/han_hoenn.inc
 new file mode 100644
-index 0000000..c9ef938
+index 0000000..cf77fea
 --- /dev/null
 +++ b/data/scripts/han_hoenn.inc
 @@ -0,0 +1,3113 @@
@@ -59292,7 +59338,7 @@ index 0000000..c9ef938
 +HanWild_EventScript_SurfIn::
 +	lockall
 +	special HanWildEdgeX
-+	warp MAP_HAN_WILD_AREA, 255, VAR_0x8004, 62
++	warp MAP_HAN_WILD_AREA, 255, 14, 73
 +	waitstate
 +	end
 +
@@ -59333,7 +59379,7 @@ index 0000000..c9ef938
 +
 +HanWild_EventScript_Surface::
 +	lockall
-+	warp MAP_HAN_WILD_AREA, 255, 15, 0
++	warp MAP_HAN_WILD_AREA, 255, 14, 73
 +	waitstate
 +	end
 +
@@ -102597,10 +102643,10 @@ index 0000000..887fe06
 +#endif // GUARD_HAN_MULTIPLAYER_H
 diff --git a/include/han_rowan.h b/include/han_rowan.h
 new file mode 100644
-index 0000000..90f7426
+index 0000000..bf134a1
 --- /dev/null
 +++ b/include/han_rowan.h
-@@ -0,0 +1,11 @@
+@@ -0,0 +1,14 @@
 +#ifndef GUARD_HAN_ROWAN_H
 +#define GUARD_HAN_ROWAN_H
 +
@@ -102609,6 +102655,9 @@ index 0000000..90f7426
 +bool8 HanCheatKeys(u16 keys); // the cheat code's keys, one press at a time
 +void HanCheatMewtwo(void);
 +bool8 HanTestStart(void);
++// Test build: define HAN_TEST to skip the intro and start in the Dash Arena with three level 75 Pokémon (and name the player TEST).
++// Off in the real build. HAN_CHEAT (below) is a second, separate test switch.
++//#define HAN_TEST
 +void HanCheatRowan(void); // test builds only (define HAN_CHEAT): B+SELECT makes the player Rowan with everything
 +
 +#endif // GUARD_HAN_ROWAN_H
@@ -136597,10 +136646,10 @@ index 0000000..2d31104
 +}
 diff --git a/src/han_rowan.c b/src/han_rowan.c
 new file mode 100644
-index 0000000..5febaa9
+index 0000000..960fe53
 --- /dev/null
 +++ b/src/han_rowan.c
-@@ -0,0 +1,306 @@
+@@ -0,0 +1,309 @@
 +#include "global.h"
 +#include "han_rowan.h"
 +#include "han_hoenn.h"
@@ -136886,6 +136935,9 @@ index 0000000..5febaa9
 +{
 +    struct Pokemon mon;
 +
++#ifndef HAN_TEST
++    return FALSE; // the real build: a player named TEST is just a player
++#endif
 +    if (StringCompare(gSaveBlock2Ptr->playerName, sTestName) != 0
 +     && StringCompare(gSaveBlock2Ptr->playerName, sTestName2) != 0
 +     && StringCompare(gSaveBlock2Ptr->playerName, sTestName3) != 0)
@@ -140987,14 +141039,15 @@ index 3768b3c..a4009ac 100644
  
  static void ResetMiniGamesResults(void)
 diff --git a/src/oak_speech.c b/src/oak_speech.c
-index 77dd3db..ca900c2 100644
+index 77dd3db..99928c7 100644
 --- a/src/oak_speech.c
 +++ b/src/oak_speech.c
-@@ -16,6 +16,12 @@
+@@ -16,6 +16,13 @@
  #include "random.h"
  #include "data.h"
  #include "constants/songs.h"
 +#include "han_custom.h"
++#include "han_rowan.h"
 +#include "trainer_pokemon_sprites.h"
 +#include "event_object_movement.h"
 +#include "constants/event_objects.h"
@@ -141003,7 +141056,7 @@ index 77dd3db..ca900c2 100644
  
  #define INTRO_SPECIES SPECIES_NIDORAN_F
  
-@@ -39,7 +45,14 @@ struct OakSpeechResources
+@@ -39,7 +46,14 @@ struct OakSpeechResources
      u16 windowIds[NUM_INTRO_WINDOWS];
      u8 textColor[3];
      u8 textSpeed;
@@ -141019,7 +141072,7 @@ index 77dd3db..ca900c2 100644
      u8 bg2TilemapBuffer[0x400];
      u8 bg1TilemapBuffer[0x800];
  };
-@@ -70,6 +83,9 @@ static void Task_OakSpeech_AskPlayerGender(u8);
+@@ -70,6 +84,9 @@ static void Task_OakSpeech_AskPlayerGender(u8);
  static void Task_OakSpeech_ShowGenderOptions(u8);
  static void Task_OakSpeech_HandleGenderInput(u8);
  static void Task_OakSpeech_ClearGenderWindows(u8);
@@ -141029,20 +141082,24 @@ index 77dd3db..ca900c2 100644
  static void Task_OakSpeech_LoadPlayerPic(u8);
  static void Task_OakSpeech_YourNameWhatIsIt(u8);
  static void Task_OakSpeech_FadeOutForPlayerNamingScreen(u8);
-@@ -683,12 +699,22 @@ static void CB2_NewGameScene(void)
+@@ -683,12 +700,29 @@ static void CB2_NewGameScene(void)
      UpdatePaletteFade();
  }
  
++#ifdef HAN_TEST
 +// Hän test build: no intro. A new game starts at once as TEST (see HanTestStart in han_rowan.c).
 +static const u8 sTestSkipName[] = _("TEST");
 +static const u8 sTestSkipRival[] = _("BLUE");
++#endif
 +
  void StartNewGameScene(void)
  {
      gPlttBufferUnfaded[0] = RGB_BLACK;
      gPlttBufferFaded[0]   = RGB_BLACK;
--    CreateTask(Task_NewGameScene, 0);
--    SetMainCallback2(CB2_NewGameScene);
++#ifndef HAN_TEST
+     CreateTask(Task_NewGameScene, 0);
+     SetMainCallback2(CB2_NewGameScene);
++#else
 +    ScanlineEffect_Stop();
 +    ResetPaletteFade();
 +    ResetSpriteData();
@@ -141051,10 +141108,11 @@ index 77dd3db..ca900c2 100644
 +    StringCopy(gSaveBlock2Ptr->playerName, sTestSkipName);
 +    StringCopy(gSaveBlock1Ptr->rivalName, sTestSkipRival);
 +    SetMainCallback2(CB2_NewGame);
++#endif
  }
  
  #define tSpriteTimer                data[0]
-@@ -724,6 +750,8 @@ static void Task_NewGameScene(u8 taskId)
+@@ -724,6 +758,8 @@ static void Task_NewGameScene(u8 taskId)
          break;
      case 1:
          sOakSpeechResources = AllocZeroed(sizeof(*sOakSpeechResources));
@@ -141063,7 +141121,7 @@ index 77dd3db..ca900c2 100644
          CreateMonSpritesGfxManager(1, 1);
          break;
      case 2:
-@@ -1284,10 +1312,153 @@ static void Task_OakSpeech_AskPlayerGender(u8 taskId)
+@@ -1284,10 +1320,153 @@ static void Task_OakSpeech_AskPlayerGender(u8 taskId)
      }
  }
  
@@ -141217,7 +141275,7 @@ index 77dd3db..ca900c2 100644
          gTasks[taskId].tMenuWindowId = AddWindow(&sIntro_WindowTemplates[WIN_INTRO_BOYGIRL]);
          PutWindowTilemap(gTasks[taskId].tMenuWindowId);
          DrawStdFrameWithCustomTileAndPalette(gTasks[taskId].tMenuWindowId, TRUE, GetStdWindowBaseTileNum(), 14);
-@@ -1300,7 +1471,7 @@ static void Task_OakSpeech_ShowGenderOptions(u8 taskId)
+@@ -1300,7 +1479,7 @@ static void Task_OakSpeech_ShowGenderOptions(u8 taskId)
          sOakSpeechResources->textColor[1] = 2;
          sOakSpeechResources->textColor[2] = 3;
          AddTextPrinterParameterized3(gTasks[taskId].tMenuWindowId, FONT_NORMAL, 8, 17, sOakSpeechResources->textColor, 0, gText_Girl);
@@ -141226,7 +141284,7 @@ index 77dd3db..ca900c2 100644
          CopyWindowToVram(gTasks[taskId].tMenuWindowId, COPYWIN_FULL);
          gTasks[taskId].func = Task_OakSpeech_HandleGenderInput;
      }
-@@ -1308,7 +1479,9 @@ static void Task_OakSpeech_ShowGenderOptions(u8 taskId)
+@@ -1308,7 +1487,9 @@ static void Task_OakSpeech_ShowGenderOptions(u8 taskId)
  
  static void Task_OakSpeech_HandleGenderInput(u8 taskId)
  {
@@ -141237,7 +141295,7 @@ index 77dd3db..ca900c2 100644
      switch (input)
      {
      case 0: // BOY
-@@ -1328,6 +1501,9 @@ static void Task_OakSpeech_HandleGenderInput(u8 taskId)
+@@ -1328,6 +1509,9 @@ static void Task_OakSpeech_HandleGenderInput(u8 taskId)
  static void Task_OakSpeech_ClearGenderWindows(u8 taskId)
  {
      s16 *data = gTasks[taskId].data;
@@ -141247,7 +141305,7 @@ index 77dd3db..ca900c2 100644
      ClearStdWindowAndFrameToTransparent(tMenuWindowId, TRUE);
      RemoveWindow(tMenuWindowId);
      tMenuWindowId = WIN_INTRO_TEXTBOX;
-@@ -1967,6 +2143,11 @@ static void LoadTrainerPic(u16 whichPic, u16 tileOffset)
+@@ -1967,6 +2151,11 @@ static void LoadTrainerPic(u16 whichPic, u16 tileOffset)
  {
      u32 i;
  
@@ -142912,7 +142970,7 @@ index bc11dc0..11f3cfe 100644
 +    CalculatePlayerPartyCount();
 +}
 diff --git a/src/seagallop.c b/src/seagallop.c
-index 8d00ead..e275f89 100644
+index 8d00ead..920e2be 100644
 --- a/src/seagallop.c
 +++ b/src/seagallop.c
 @@ -71,7 +71,10 @@ static const s8 sSeag[][4] = {
@@ -142923,7 +142981,7 @@ index 8d00ead..e275f89 100644
 +    [SEAGALLOP_BIRTH_ISLAND]    = {MAP(MAP_BIRTH_ISLAND_HARBOR), 0x08, 0x05},
 +    [SEAGALLOP_DEWFORD]         = {MAP(MAP_DEWFORD_TOWN),        0x0B, 0x09},
 +    [SEAGALLOP_FRONTIER]        = {MAP(MAP_BATTLE_FRONTIER_RECEPTION_GATE), 0x04, 0x0B},
-+    [SEAGALLOP_WILD]            = {MAP(MAP_HAN_WILD_AREA),       0x05, 0x36}
++    [SEAGALLOP_WILD]            = {MAP(MAP_HAN_WILD_AREA),       0x0E, 0x49}
  };
  
  // Bitpacked array.  In the commented section, right-most bit is the

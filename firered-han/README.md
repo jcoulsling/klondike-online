@@ -1278,3 +1278,10 @@ Jane: the encounter is inconsistent to trigger, and Pokémon walk and spawn into
 - **Trees:** a land Pokémon (other than Aipom, Pineco, Seedot) no longer stands or walks on a tile with a solid tile above it OR below it (the tip of a tree is drawn over the feet of a Pokémon on the tile above the tree). Camps and merchants use the same rule. Checked at three places over 40 samples each: none beside a tree above or below, none on wrong ground.
 - **Encounter:** besides walking into a Pokémon or pushing against it, pressing A while facing the Pokémon on the next tile now starts the battle (and opens a merchant's shop).
 - The message was cut off after "and": anything else is not fixed yet.
+
+## 2026-12-04 (clean patch, not for testing)
+- The test start is now behind one switch, `#define HAN_TEST` in `include/han_rowan.h`, off in the real build. Off: the intro runs as normal and a player named TEST is just a player. On: no intro, name TEST, three level 75 Pokémon, all badges, start in the arena.
+- Every way into the Wild Area (surfing in, the ship, the dive, the cheat) lands at the Radiant dock, (14,73), because the arena replaced the old island.
+- The arena has a way out: stepping on one of the three tiles west of the Radiant ancient, (8,72) to (8,74), asks "Leave the arena?" and a Yes goes back to Route 124. The text is a placeholder ("Han text to come.").
+- The old island's temple and east side are not reachable from the arena. The East map still connects to it.
+- Wild Area changes in this build since 26m: no static camp Pokémon, no follower, far Pokémon as shadows, herds, colours start earlier and last longer.
