@@ -208,6 +208,12 @@
 
   /* ---------- the panel ---------- */
   var cur = [], curIdx = 0, editing = null;
+  var ICON_PATHS = { up: 'M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z', down: 'M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z', close: 'M7 19H5V17H7V19ZM19 19H17V17H19V19ZM9 15V17H7V15H9ZM17 17H15V15H17V17ZM11 15H9V13H11V15ZM15 15H13V13H15V15ZM13 13H11V11H13V13ZM11 11H9V9H11V11ZM15 11H13V9H15V11ZM9 9H7V7H9V9ZM17 9H15V7H17V9ZM7 7H5V5H7V7ZM19 7H17V5H19V7Z' }; // pixelarticons (MIT)
+  function iconBtn(cls, name, label) {
+    var b = el('button', cls), s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+    s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', '24'); s.setAttribute('height', '24'); s.setAttribute('aria-hidden', 'true'); s.setAttribute('class', 'lrn-svg');
+    p.setAttribute('d', ICON_PATHS[name]); p.setAttribute('fill', 'currentColor'); s.appendChild(p); b.appendChild(s); b.setAttribute('aria-label', label); return b;
+  }
   function el(tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; }
   function friendly(t) {
     return t.replace(/\{(PARA|SCROLL)\}/g, '\n').replace(/\{PLAYER\}/g, '(your name)').replace(/\{RIVAL\}/g, '(rival)').replace(/\{STR_VAR_\d\}/g, '(…)').replace(/\{KUN\}|\{PKMN\}/g, '').replace(/\{B_[A-Z0-9_]+\}/g, '(…)').replace(/\{[A-Z0-9_]+\}/g, '').replace(/[ \t]+\n/g, '\n').trim();
@@ -227,17 +233,16 @@
   function render() {
     var box = $('lrnPanel'); box.textContent = '';
     box.className = 'lrn-panel on';
-    if (!cur.length) { box.appendChild(el('p', 'lrn-none', sampleErr || 'No line found. Open a text box in the game, then tap Translate.')); return; }
+    if (!cur.length) { box.appendChild(el('p', 'lrn-none', sampleErr || 'No line yet. Open a text box in the game, then tap Translate.')); return; }
     var c = cur[curIdx], row = c.row ? dict.rows[c.row.idx] : null;
     var head = el('div', 'lrn-head');
-    head.appendChild(el('span', 'lrn-tag', 'DIALOGUE'));
+    head.appendChild(el('span', 'lrn-tag', 'Dialogue'));
     var nav = el('span', 'lrn-nav');
-    var up = el('button', 'ghost lrn-step lrn-up', '▲'), dn = el('button', 'ghost lrn-step lrn-dn', '▼');
-    up.setAttribute('aria-label', 'Newer line'); dn.setAttribute('aria-label', 'Older line');
-    up.disabled = curIdx <= 0; dn.disabled = curIdx >= cur.length - 1;
+    var up = iconBtn('ghost lrn-step lrn-up', 'up', 'Newer line'), dn = iconBtn('ghost lrn-step lrn-dn', 'down', 'Older line');
+        up.disabled = curIdx <= 0; dn.disabled = curIdx >= cur.length - 1;
     up.onclick = function () { curIdx--; render(); }; dn.onclick = function () { curIdx++; render(); };
     nav.appendChild(up); nav.appendChild(el('span', 'lrn-pos', (curIdx + 1) + ' of ' + cur.length)); nav.appendChild(dn);
-    var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { cur = []; box.className = 'lrn-panel'; box.textContent = ''; };
+    var x = iconBtn('ghost lrn-x', 'close', 'Close'); x.onclick = function () { cur = []; box.className = 'lrn-panel'; box.textContent = ''; };
     nav.appendChild(x); head.appendChild(nav); box.appendChild(head);
     var shown = friendly(c.text);
     box.appendChild(el('div', 'lrn-han', shown));
@@ -308,9 +313,9 @@
   }
   function drawReview() {
     var box = $('lrnPanel'); box.textContent = '';
-    var head = el('div', 'lrn-head'); head.appendChild(el('span', 'lrn-tag', 'REVIEW'));
-    var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; updateCount(); }; head.appendChild(x); box.appendChild(head);
-    if (rv.i >= rv.list.length) { box.appendChild(el('p', 'lrn-none' + ((rv.list.length || cards.length) ? ' lrn-done' : ''), rv.list.length ? 'Done for now. Well done.' : (cards.length ? 'Nothing is due. Come back later.' : 'No saved words yet. Tap Translate in the game, then tap words to save them.'))); return; }
+    var head = el('div', 'lrn-head'); head.appendChild(el('span', 'lrn-tag', 'Review'));
+    var x = iconBtn('ghost lrn-x', 'close', 'Close'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; updateCount(); }; head.appendChild(x); box.appendChild(head);
+    if (rv.i >= rv.list.length) { box.appendChild(el('p', 'lrn-none' + ((rv.list.length || cards.length) ? ' lrn-done' : ''), rv.list.length ? 'That is all for now.' : (cards.length ? 'Nothing due. Check back later.' : 'Open Translate and tap a word to keep it.'))); return; }
     var c = rv.list[rv.i];
     box.appendChild(el('div', 'lrn-count', (rv.i + 1) + ' of ' + rv.list.length));
     if (!rv.shown) {
@@ -328,9 +333,9 @@
   }
   function openSaved() {
     var box = $('lrnPanel'); box.className = 'lrn-panel on'; box.textContent = ''; cur = [];
-    var head = el('div', 'lrn-head'); head.appendChild(el('span', 'lrn-tag', 'SAVED'));
-    var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; }; head.appendChild(x); box.appendChild(head);
-    if (!cards.length) { box.appendChild(el('p', 'lrn-none', 'Nothing saved yet.')); return; }
+    var head = el('div', 'lrn-head'); head.appendChild(el('span', 'lrn-tag', 'Saved'));
+    var x = iconBtn('ghost lrn-x', 'close', 'Close'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; }; head.appendChild(x); box.appendChild(head);
+    if (!cards.length) { box.appendChild(el('p', 'lrn-none', 'Open Translate and tap a word to keep it.')); return; }
     var ul = el('ul', 'lrn-list');
     cards.slice().reverse().forEach(function (c) {
       var li = el('li'); li.appendChild(el('span', 'lrn-w', c.han)); li.appendChild(el('span', 'lrn-m', c.english));
@@ -366,7 +371,7 @@
     '.han { font-size: 1.5em; margin: 0 auto; white-space: pre-line !important; }\n.en { font-size: 1.2em; margin: 0 auto; white-space: pre-line !important; }\n.ctx { font-size: .8em; opacity: .75; margin-top: .8em; white-space: pre-line !important; }\n' +
     '.small { font-size: .7em; opacity: .7; margin-top: 1.2em; }\nimg { max-width: 100% !important; height: auto !important; display: block; margin: 0 auto; }\n.nightMode .card { background: #17181a; color: #ecebe6; }\n';
   function exportApkg() {
-    var list = cards.slice(); if (!list.length) { setNote('Nothing saved yet.'); return; }
+    var list = cards.slice(); if (!list.length) { setNote('Nothing to export yet. Keep a word first.'); return; }
     if (typeof initSqlJs === 'undefined') { setNote('The Anki package maker did not load. Use the CSV file instead.'); return; }
     setNote('Making the Anki file…');
     var MID = 1735000000001, DID = 1735000000002, nowS = Math.floor(Date.now() / 1000), nowMs = Date.now();
@@ -407,7 +412,7 @@
     }).catch(function (e) { setNote('The Anki file could not be made: ' + (e && e.message || e) + '. Use the CSV file instead.'); });
   }
   function exportCsv() {
-    if (!cards.length) { setNote('Nothing saved yet.'); return; }
+    if (!cards.length) { setNote('Nothing to export yet. Keep a word first.'); return; }
     function q(s) { return '"' + String(s || '').replace(/"/g, '""') + '"'; }
     var out = '\ufeff' + cards.map(function (c) { return [q(c.han), q(c.english), q(c.context), q('klondike-han not-final ' + c.kind)].join(','); }).join('\r\n') + '\r\n';
     download(new Blob([out], { type: 'text/csv;charset=utf-8' }), 'haa_klondike-han-cards_coulson_' + stamp() + '.csv');

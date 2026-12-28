@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Play Pokémon FireRed with the Klondike patch in your browser, on your own file, with friends on the same server.">
 <meta name="theme-color" content="#10231f">
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="learn.css">
@@ -20,10 +21,22 @@
   <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2zm0-6h4v2H6zm0-4h8v2H6z"/></symbol>
   <symbol id="i-users" viewBox="0 0 24 24"><path d="M5 2h6v2H5zm10 0h4v2h-4zM5 10h6v2H5zm10 0h4v2h-4zm4-6h2v6h-2zm-8 0h2v6h-2zM3 4h2v6H3zM0 18h2v4H0zm14 0h2v4h-2zm8 0h2v4h-2zM4 14h8v2H4zm12 0h4v2h-4zM2 16h2v2H2zm10 0h2v2h-2zm8 0h2v2h-2z"/></symbol>
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M13 24h-2v-2h2v2Zm-2-2H9v-2H7v2H2v-5h2v3h3v-2h2v-2h2v6Zm4-4h2v2h-2v2h-2v-6h2v2Zm7 4h-5v-2h3v-3h2v5ZM4 15H2v-2h6v2H6v2H4v-2Zm18 0h-2v2h-2v-2h-2v-2h6v2ZM2 13H0v-2h2v2Zm22 0h-2v-2h2v2ZM6 9h2v2H2V9h2V7h2v2Zm14 0h2v2h-6V9h2V7h2v2Zm-9-1H9V6H7V4h2V2h2v6Zm4-4h2V2h5v5h-2V4h-3v2h-2v2h-2V2h2v2ZM7 4H4v3H2V2h5v2Zm6-2h-2V0h2v2Z"/></symbol>
+  <symbol id="i-up" viewBox="0 0 24 24"><path d="M13 8h-2v2h2V8Zm-2 2H9v2h2v-2Zm4 0h-2v2h2v-2Zm-6 2H7v2h2v-2Zm8 0h-2v2h2v-2ZM7 14H5v2h2v-2Zm12 0h-2v2h2v-2Z"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="M13 16h-2v-2h2v2Zm-2-2H9v-2h2v2Zm4 0h-2v-2h2v2Zm-6-2H7v-2h2v2Zm8 0h-2v-2h2v2ZM7 10H5V8h2v2Zm12 0h-2V8h2v2Z"/></symbol>
+  <symbol id="i-left" viewBox="0 0 24 24"><path d="M8 13v-2h2v2H8Zm2-2V9h2v2h-2Zm0 4v-2h2v2h-2Zm2-6V7h2v2h-2Zm0 8v-2h2v2h-2Zm2-10V5h2v2h-2Zm0 12v-2h2v2h-2Z"/></symbol>
+  <symbol id="i-right" viewBox="0 0 24 24"><path d="M16 13v-2h-2v2h2Zm-2-2V9h-2v2h2Zm0 4v-2h-2v2h2Zm-2-6V7h-2v2h2Zm0 8v-2h-2v2h2ZM10 7V5H8v2h2Zm0 12v-2H8v2h2Z"/></symbol>
 </svg>
 <main>
-  <header class="hero"><svg class="i hero-ico" aria-hidden="true"><use href="#i-gamepad"/></svg><h1>Pokémon Klondike Version online</h1><div class="ribbon" aria-hidden="true"></div></header>
+  <header class="hero"><h1>Pokémon Klondike Version online</h1><div class="ribbon" aria-hidden="true"></div></header>
+  <div class="intro">
   <p class="lead"><strong>An unofficial fan project.</strong> You need your own copy of Pokémon FireRed (US, version 1.0) and the patch file. The game is made and played in this page, on your device. Your game file and the patch are never uploaded. If you sign in with a name and a password, your save file is kept for you on the server, locked with a key made from your password (the server cannot open it), so you can carry on from another device. Where you stand on the map is also sent, so that the people on your server can be seen walking in your game.</p>
+  <ol class="steps" aria-label="How to start">
+    <li><b>Add your files.</b><span>Your own Pokémon FireRed (US) .gba file, and the patch file (.bps).</span></li>
+    <li><b>Pick a name.</b><span>Type a name and password to keep a save, or leave it empty to play as a guest.</span></li>
+    <li><b>Pick a server.</b><span>Friends who pick the same server can see each other.</span></li>
+    <li><b>Press Play.</b><span>Chat and the whiteboard are on the same page.</span></li>
+  </ol>
+  </div>
 
   <section id="setup">
     <label class="drop" id="dropRom"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span><strong>1. Your Pokémon FireRed (US) file</strong><span id="romInfo">Drop it here or tap to choose (.gba)</span><input type="file" id="rom" accept=".gba,.bin,.rom"></label>
@@ -36,19 +49,19 @@
     <div class="lbl"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Server (friends pick the same one)</div>
     <div id="servers" class="row" role="radiogroup" aria-label="Server"></div>
     <button class="wide" id="go" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
-    <button class="wide ghost" id="boardonly" style="margin-top:10px">Chat and whiteboard only (no game file needed)</button>
+    <button class="wide ghost" id="boardonly"><span>Chat and whiteboard only</span><small class="sub">No game file needed</small></button>
     <p id="msg" role="status"></p>
   </section>
 
   <section id="game">
-    <div id="screenwrap"><canvas id="screen" width="240" height="160" tabindex="0"></canvas><button id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
+    <div id="screenwrap"><canvas id="screen" width="240" height="160" tabindex="0" role="img" aria-label="Game screen"></canvas><button id="burger" aria-label="Menu" aria-expanded="false"><i></i><i></i><i></i></button></div>
     <div id="status"><span id="net">Not connected</span><span>Keys: arrows, X = A, Z = B, Enter = Start, Backspace = Select</span></div>
     <ul id="players"></ul>
     <div id="pad">
       <button class="k" data-k="l">L</button><button class="k" data-k="r">R</button>
-      <button class="k" data-k="up" aria-label="Up">▲</button><button class="k" data-k="left" aria-label="Left">◀</button><span class="dpc"></span><button class="k" data-k="right" aria-label="Right">▶</button><button class="k" data-k="down" aria-label="Down">▼</button>
+      <button class="k" data-k="up" aria-label="Up"><svg class="i" aria-hidden="true"><use href="#i-up"/></svg></button><button class="k" data-k="left" aria-label="Left"><svg class="i" aria-hidden="true"><use href="#i-left"/></svg></button><span class="dpc"></span><button class="k" data-k="right" aria-label="Right"><svg class="i" aria-hidden="true"><use href="#i-right"/></svg></button><button class="k" data-k="down" aria-label="Down"><svg class="i" aria-hidden="true"><use href="#i-down"/></svg></button>
       <button class="k" data-k="b">B</button><button class="k" data-k="a">A</button>
-      <button class="k" data-k="select">SELECT</button><button class="k" data-k="start">START</button>
+      <button class="k" data-k="select">Select</button><button class="k" data-k="start">Start</button>
     </div>
     <div class="row" id="menu" style="margin-top:12px"><button class="ghost" id="fs">Full screen</button><button class="ghost" id="mute">Sound on</button><button class="ghost" id="lrnGoMenu">Translate</button><button class="ghost" id="restart">Restart (title screen)</button><button class="ghost" id="leave">Leave</button><button class="ghost" id="forget">Forget my game file</button><small class="discm">This page does not contain, host or share any game. The emulator is mGBA (MPL 2.0, mgba.io). A note on the use of an LLM (AI assistant): this page and its server were written with the help of Claude, an AI assistant from Anthropic, and checked by running them.</small></div>
     <div id="learn">
