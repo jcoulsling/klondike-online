@@ -116,6 +116,41 @@
   #board { display:block; width:100%; height:auto; aspect-ratio:4/3; cursor:crosshair; touch-action:none; }
   #textin { position:absolute; display:none; font:inherit; padding:2px 4px; border:1px dashed #666; background:#fffbe6; color:#000; min-width:120px; }
   #lockmsg { font-size:.85rem; margin:6px 0 0; min-height:1.2em; color:var(--bad); }
+
+  /* reading help */
+  #learn { margin:14px 0 0; }
+  #learn .lrn-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  #learn .lrn-bar button { padding:10px 14px; }
+  #learn .lrn-info { font-size:.85rem; opacity:.8; margin:8px 0 0; min-height:1.2em; }
+  #learn details { margin-top:10px; }
+  .lrn-panel { display:none; margin-top:10px; background:#0f1b2d; color:#f3efe2; border:3px solid #d9b34a; border-radius:10px; padding:12px; font-size:1rem; }
+  .lrn-panel.on { display:block; }
+  .lrn-panel button { font-size:.95rem; }
+  .lrn-panel button.ghost { color:#f3efe2; border-color:#5b6a86; padding:6px 10px; }
+  .lrn-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 8px; }
+  .lrn-tag { font:700 .7rem/1 ui-monospace, monospace; letter-spacing:.08em; opacity:.8; }
+  .lrn-nav { display:flex; gap:6px; align-items:center; font-size:.85rem; }
+  .lrn-han { font-size:1.15rem; white-space:pre-line; margin:0 0 8px; overflow-wrap:anywhere; }
+  .lrn-en { font-size:1.2rem; font-weight:600; white-space:pre-line; margin:0 0 6px; color:#fff; }
+  .lrn-dim { font-weight:400; opacity:.8; font-size:1rem; }
+  .lrn-small { font-size:.75rem; opacity:.75; margin:2px 0 8px; white-space:pre-line; }
+  .lrn-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
+  .lrn-chip { background:transparent; color:#f3efe2; border:1px solid #6fcf97; border-radius:999px; padding:6px 12px; font-weight:500; cursor:pointer; }
+  .lrn-chip.unk { border-color:#8b94a8; border-style:dashed; }
+  .lrn-chip.saved { background:#1f6b3a; border-color:#6fcf97; }
+  .lrn-chip.lrn-line { border-color:#d9b34a; }
+  .lrn-edit { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
+  .lrn-edit label { flex:1 1 220px; font-size:.9rem; } .lrn-edit input { width:100%; font:inherit; padding:8px; border-radius:8px; border:1px solid #5b6a86; background:#0a1220; color:#fff; }
+  .lrn-none { margin:6px 0; } .lrn-count { opacity:.7; font-size:.85rem; margin:0 0 6px; }
+  .lrn-card { font-size:1.5rem; text-align:center; white-space:pre-line; padding:22px 8px; overflow-wrap:anywhere; }
+  .lrn-rate { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
+  .lrn-list { list-style:none; margin:0; padding:0; max-height:50vh; overflow:auto; }
+  .lrn-list li { display:flex; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid #2a3750; }
+  .lrn-list .lrn-w { flex:1 1 40%; overflow-wrap:anywhere; } .lrn-list .lrn-m { flex:1 1 40%; opacity:.85; overflow-wrap:anywhere; }
+  @media (pointer:coarse) {
+    body.playing #learn .lrn-bar, body.playing #learn .lrn-info, body.playing #learn details { display:none; }
+    body.playing .lrn-panel.on { position:fixed; left:8px; right:8px; bottom:8px; z-index:9; max-height:46vh; overflow:auto; margin:0; box-shadow:0 8px 30px #000a; }
+  }
   .hide { display:none !important; }
 
 </style>
@@ -150,7 +185,22 @@
       <button class="k" data-k="b">B</button><button class="k" data-k="a">A</button>
       <button class="k" data-k="select">SELECT</button><button class="k" data-k="start">START</button>
     </div>
-    <div class="row" id="menu" style="margin-top:12px"><button class="ghost" id="fs">Full screen</button><button class="ghost" id="mute">Sound on</button><button class="ghost" id="restart">Restart (title screen)</button><button class="ghost" id="leave">Leave</button><button class="ghost" id="forget">Forget my game file</button><small class="discm">This page does not contain, host or share any game. The emulator is mGBA (MPL 2.0, mgba.io). A note on the use of an LLM (AI assistant): this page and its server were written with the help of Claude, an AI assistant from Anthropic, and checked by running them.</small></div>
+    <div class="row" id="menu" style="margin-top:12px"><button class="ghost" id="fs">Full screen</button><button class="ghost" id="mute">Sound on</button><button class="ghost" id="lrnGoMenu">Translate</button><button class="ghost" id="restart">Restart (title screen)</button><button class="ghost" id="leave">Leave</button><button class="ghost" id="forget">Forget my game file</button><small class="discm">This page does not contain, host or share any game. The emulator is mGBA (MPL 2.0, mgba.io). A note on the use of an LLM (AI assistant): this page and its server were written with the help of Claude, an AI assistant from Anthropic, and checked by running them.</small></div>
+    <div id="learn">
+      <div class="lrn-bar">
+        <button id="lrnGo">Translate</button>
+        <button class="ghost" id="lrnReview">Review</button>
+        <button class="ghost" id="lrnSaved">Saved (0)</button>
+        <button class="ghost" id="lrnApkg">Anki file</button>
+        <button class="ghost" id="lrnCsv">CSV</button>
+      </div>
+      <p class="lrn-info" id="lrnNote" role="status"></p>
+      <div class="lrn-panel" id="lrnPanel" aria-live="polite"></div>
+      <details><summary>Word list</summary>
+        <p style="font-size:.9rem;margin:8px 0">The English for each line comes from a word list file (.json) from the translator page. It is read on your device and is not uploaded. <span id="lrnWordsInfo">No word list loaded.</span></p>
+        <input type="file" id="lrnWordsIn" accept=".json,application/json">
+      </details>
+    </div>
     <p>You can see the other players walk around on the same map. You can chat and share a whiteboard with the room below the game.</p>
   </section>
 
@@ -540,7 +590,7 @@
     var nm = me.name || '';
     var canvas = $('screen');
     import('./mgba.js').then(function (mod) { return (mod.default || mod)({ canvas: canvas }); }).then(function (M) {
-      Module = M; window.Module = M;
+      Module = M; window.Module = M; window.__rom = rom;
       return Module.FSInit().then(function () { return M; });
     }).then(function () {
       var paths = Module.filePaths();
@@ -783,5 +833,8 @@
   redraw();
 })();
 </script>
+<script src="learn-data.js"></script>
+<script src="sql-wasm.js"></script>
+<script src="learn.js"></script>
 </body>
 </html>

@@ -28,6 +28,32 @@ Walking, running and the bike show; nothing else is shared. No talking, trading 
 battling yet. Trading and battling would need the link cable to be carried over the
 net, which is a separate job.
 
+## Reading help (Translate, saved words, review, Anki)
+
+Under the game there is a Translate button (and one in the menu on a phone). It takes a
+snapshot of the running game, finds the line the game is showing, looks it up in a word
+list and shows the English next to it. The game is not changed and no patch is needed.
+
+- **How the line is found.** The page asks the emulator for a save state (`saveStateSlot`),
+  reads the game's memory from it, and looks for pointers to text. The text is turned back into
+  letters with the game's own character table (`learn-data.js`, made from `charmap.txt` plus the
+  Hän letters). It takes a snapshot a moment after each button press so the line that just
+  changed can be told from old ones. Screens with several text blocks show them one at a time
+  (the arrows in the panel).
+- **The word list** is the `.json` from the translator page (`rows`, `rules`, and an optional
+  `words` list of `{han, english}`). The player loads it themselves. It is read on their device,
+  kept in the browser's local storage, and never sent anywhere. It is not in this repository.
+- **Nothing is made up.** A line gets an English meaning only if it is in the word list. A word gets
+  a meaning only if the word list has it or the player types it. Words without one show as dashed
+  and ask the player what they mean.
+- **Saved cards** (words and lines) are kept in local storage with a simple spaced review
+  (Again, Hard, Good, Easy). **Anki file** makes an `.apkg` (`sql-wasm.*` is sql.js, MIT, built into the
+  page's own files so nothing loads from elsewhere). **CSV** is the fallback, UTF-8 with a BOM.
+  Cards say the translations are not final.
+- **Files.** `public/learn.js` (all of it), `public/learn-data.js` (character table),
+  `public/sql-wasm.js` and `public/sql-wasm.wasm`. `index.html` has the buttons, the panel's styles,
+  and sets `window.__rom` to the game it started.
+
 ## Put it on Render
 
 1. Put this folder in a GitHub repository (no game files: `public/` holds only the
