@@ -64,7 +64,6 @@ canvas#screen:focus-visible { outline-offset:-4px; }
 /* intro text and the four steps */
 .intro { max-width:38rem; }
 .lead { margin:0 0 var(--s5); font-size:1.05rem; line-height:1.6; }
-.lead::before { content:"About this page"; display:block; margin:0 0 var(--s2); font:800 .85rem/1.2 var(--body-font); color:var(--fg2); }
 .lead strong { font-weight:800; }
 .steps { display:none; list-style:none; counter-reset:step; margin:0; padding:0; border-top:1px solid var(--rule); }
 .steps li { counter-increment:step; display:grid; grid-template-columns:40px 1fr; column-gap:var(--s3); padding:var(--s4) 0; border-bottom:1px solid var(--rule); }
@@ -284,3 +283,7 @@ details { margin-top:var(--s4); } summary { cursor:pointer; min-height:44px; dis
   .srv { flex:1 1 100%; min-height:52px; }
   #chatform button { padding-left:var(--s3); padding-right:var(--s3); }
 }
+
+/* Translate is already in the reading-help bar on desktop; the menu copy is for touch devices only */
+#lrnGoMenu { display:none; }
+@media (pointer:coarse) { #lrnGoMenu { display:inline-flex; } }
