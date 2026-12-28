@@ -3,174 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1c5a4a">
+<link rel="stylesheet" href="look.css">
+<link rel="stylesheet" href="learn.css">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2215%22%20fill%3D%22%23222%22/%3E%3Cpath%20d%3D%22M1%2016a15%2015%200%200%201%2030%200z%22%20fill%3D%22%23e3202b%22/%3E%3Cpath%20d%3D%22M1%2016a15%2015%200%200%200%2030%200z%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%221%22%20y%3D%2214.5%22%20width%3D%2230%22%20height%3D%223%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225.5%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223.2%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <title>Pokémon Klondike Version online</title>
-<style>
-  :root { --bg:#f6f4ef; --fg:#1d1d1b; --card:#fff; --line:#cfcabd; --accent:#9c2b1f; --ok:#1f6b3a; --bad:#a3261b; --pad:#2b2b2b; --padfg:#f2f2f2; }
-  @media (prefers-color-scheme: dark) { :root { --bg:#17181a; --fg:#ecebe6; --card:#222427; --line:#44464a; --accent:#e0705f; --ok:#6fcf97; --bad:#ff8a7c; --pad:#34363a; } }
-  * { box-sizing:border-box; }
-  html, body { margin:0; background:var(--bg); color:var(--fg); font:16px/1.5 system-ui, sans-serif; }
-  main { max-width:760px; margin:0 auto; padding:20px 16px 40px; }
-  h1 { font-size:1.5rem; margin:0 0 4px; }
-  .lead { margin:0 0 18px; }
-  .drop { display:block; background:var(--card); border:2px dashed var(--line); border-radius:12px; padding:16px; margin:0 0 12px; text-align:center; cursor:pointer; }
-  .drop.over { border-color:var(--accent); } .drop.done { border-style:solid; border-color:var(--ok); }
-  .drop strong { display:block; } .drop span { opacity:.75; font-size:.9rem; } .drop input { display:none; }
-  .srv { flex:1 1 0; font:inherit; padding:12px 8px; border:2px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg); cursor:pointer; }
-  .srv.on { border-color:var(--fg); font-weight:700; }
-  .row { display:flex; gap:10px; flex-wrap:wrap; margin:0 0 12px; }
-  .row label { flex:1 1 200px; font-size:.9rem; } .row input { width:100%; font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg); text-transform:none; }
-  button { font:inherit; font-weight:600; padding:13px 18px; border:0; border-radius:12px; background:var(--accent); color:#fff; cursor:pointer; }
-  button.wide { width:100%; } button:disabled { opacity:.4; cursor:default; }
-  button.ghost { background:transparent; color:var(--fg); border:1px solid var(--line); font-weight:500; padding:8px 12px; }
-  #msg { margin:12px 0 0; min-height:1.5em; white-space:pre-wrap; } #msg.ok { color:var(--ok); } #msg.bad { color:var(--bad); }
-  #game { display:none; }
-  #screenwrap { background:#000; border-radius:10px; overflow:hidden; position:relative; }
-  #burger { display:none; }
-  canvas#screen { display:block; width:100%; height:auto; aspect-ratio:3/2; image-rendering:pixelated; outline:none; }
-  #status { display:flex; justify-content:space-between; gap:10px; flex-wrap:wrap; font-size:.9rem; margin:8px 0; }
-  #players { list-style:none; margin:0 0 12px; padding:0; font-size:.95rem; }
-  #players li { padding:4px 0; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; }
-  /* touch pad, laid out like the phone GBA emulators (Delta, Pizza Boy, mGBA): the screen at the top, the full width of
-     the phone, and the controls under it on a 414 x 440 canvas: L and R pills at the top corners, a 150 wide d-pad at
-     the left, round A (higher) and B (lower, to its left) at the right, Select and Start pills at the bottom middle. */
-  #pad { display:none; user-select:none; -webkit-user-select:none; touch-action:none; position:relative; width:100%; aspect-ratio:414/440; margin:0; -webkit-touch-callout:none; }
-  #pad button.k { position:absolute; margin:0; padding:0; border:0; background:rgba(30,30,32,.88); color:#f2f2f2; font:600 1rem/1 system-ui,sans-serif; touch-action:none; box-shadow:inset 0 0 0 2px rgba(255,255,255,.12); }
-  #pad button.k.dn { background:#ffd84a; color:#000; }
-  #pad button[data-k=l], #pad button[data-k=r] { top:2%; width:25%; height:8.6%; border-radius:12px 12px 24px 24px; }
-  #pad button[data-k=l] { left:4%; } #pad button[data-k=r] { right:4%; }
-  #pad button[data-k=up], #pad button[data-k=down], #pad button[data-k=left], #pad button[data-k=right] { width:12.1%; height:11.4%; border-radius:8px; }
-  #pad button[data-k=up] { left:18.1%; top:20%; border-radius:12px 12px 4px 4px; }
-  #pad button[data-k=down] { left:18.1%; top:43.4%; border-radius:4px 4px 12px 12px; }
-  #pad button[data-k=left] { left:6%; top:31.7%; border-radius:12px 4px 4px 12px; }
-  #pad button[data-k=right] { left:30.2%; top:31.7%; border-radius:4px 12px 12px 4px; }
-  #pad .dpc { position:absolute; left:18.1%; top:31.7%; width:12.1%; height:11.4%; background:rgba(30,30,32,.88); pointer-events:none; }
-  #pad button[data-k=a], #pad button[data-k=b] { width:16.4%; height:15.5%; border-radius:50%; font-size:1.25rem; }
-  #pad button[data-k=a] { left:74.4%; top:31.5%; } #pad button[data-k=b] { left:56.5%; top:42.5%; }
-  #pad button[data-k=select], #pad button[data-k=start] { top:80%; width:20.5%; height:7.3%; border-radius:20px; font-size:.78rem; transform:rotate(-20deg); }
-  #pad button[data-k=select] { left:27.5%; } #pad button[data-k=start] { left:52%; }
-  @media (pointer:coarse) {
-    #pad { display:block; }
-    main { padding:0 0 24px; max-width:none; }
-    body.playing h1, body.playing .lead { display:none; }
-    body.playing, body.playing html { background:#0e0e10; color:#e8e8ea; }
-    body.playing #pad button.k { background:#3b3c42; color:#f2f2f2; }
-    body.playing #pad button.k.dn { background:#ffd84a; color:#000; }
-    body.playing #pad .dpc { background:#3b3c42; }
-    body.playing button.ghost { color:#e8e8ea; border-color:#4a4b50; }
-    body.playing #screenwrap { border-radius:0; }
-    body.playing #status, body.playing #players { display:none; }
-    body.playing #game > p { display:none; }
-    #game { position:relative; }
-    #burger { display:flex; flex-direction:column; justify-content:center; align-items:center; gap:5px; position:absolute; top:10px; right:10px; width:42px; height:42px; padding:0; border:0; border-radius:10px; background:rgba(14,14,16,.55); z-index:6; }
-    #burger i { display:block; width:22px; height:3px; border-radius:2px; background:#f2f2f2; }
-    body.playing #menu { display:none; position:absolute; top:60px; right:10px; z-index:6; flex-direction:column; align-items:stretch; gap:8px; margin:0 !important; padding:10px; background:rgba(14,14,16,.96); border-radius:12px; box-shadow:0 8px 30px #000a; }
-    body.playing.menuopen #menu { display:flex; }
-  }
-  .discm { display:none; }
-  @media (pointer:coarse) {
-    body.playing > main > small { display:none; }
-    body.playing #menu .discm { display:block; margin:6px 2px 0; font-size:.72rem; line-height:1.35; max-width:260px; color:#c9c9cd; }
-  }
-  @media (pointer:coarse) and (orientation:landscape) {
-    body.playing main { padding:0; }
-    body.playing #game { height:100vh; height:100dvh; }
-    body.playing #screenwrap { height:100vh; height:100dvh; width:100%; display:flex; justify-content:center; background:#000; }
-    body.playing canvas#screen { height:100%; width:auto; max-width:100%; aspect-ratio:3/2; }
-    body.playing #pad { position:fixed; left:0; top:0; width:100vw; height:100vh; height:100dvh; aspect-ratio:auto; pointer-events:none; z-index:5; }
-    body.playing #pad button.k, body.playing #pad .dpc { pointer-events:auto; background:rgba(40,40,44,.55); box-shadow:none; }
-    body.playing #pad .dpc { pointer-events:none; }
-    body.playing #pad button.k.dn { background:rgba(255,216,74,.85); }
-    body.playing #pad button[data-k=up], body.playing #pad button[data-k=down], body.playing #pad button[data-k=left], body.playing #pad button[data-k=right], body.playing #pad .dpc { width:14vh; height:14vh; }
-    body.playing #pad button[data-k=up] { left:16vh; top:36vh; } body.playing #pad .dpc { left:16vh; top:50vh; }
-    body.playing #pad button[data-k=left] { left:2vh; top:50vh; }
-    body.playing #pad button[data-k=right] { left:30vh; top:50vh; }
-    body.playing #pad button[data-k=down] { left:16vh; top:64vh; }
-    body.playing #pad button[data-k=a], body.playing #pad button[data-k=b] { width:19vh; height:19vh; }
-    body.playing #pad button[data-k=a] { left:auto; right:4vh; top:46vh; } body.playing #pad button[data-k=b] { left:auto; right:25vh; top:62vh; }
-    body.playing #pad button[data-k=l], body.playing #pad button[data-k=r] { top:3vh; width:22vh; height:10vh; }
-    body.playing #pad button[data-k=l] { left:3vh; } body.playing #pad button[data-k=r] { right:3vh; }
-    body.playing #pad button[data-k=select], body.playing #pad button[data-k=start] { top:90vh; width:20vh; height:7vh; transform:none; }
-    body.playing #pad button[data-k=select] { left:calc(50% - 22vh); } body.playing #pad button[data-k=start] { left:calc(50% + 2vh); }
-    #burger { position:fixed; top:8px; left:calc(50% - 21px); right:auto; z-index:7; }
-    body.playing #menu { position:fixed; top:56px; left:calc(50% - 130px); right:auto; z-index:7; width:400px; left:calc(50% - 200px); display:none; }
-    body.playing.menuopen #menu { display:grid; grid-template-columns:1fr 1fr; gap:6px; max-height:calc(100dvh - 64px); overflow:auto; }
-    body.playing #menu button { padding:8px 10px; font-size:.85rem; }
-    body.playing #menu .discm { grid-column:1/3; max-width:none; }
-  }
-  small { display:block; margin-top:24px; opacity:.75; }
-  details { margin-top:14px; } summary { cursor:pointer; }
-  #teachbar { display:none; margin:14px 0 0; }
-  #teach { display:none; margin-top:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px; }
-  #teach .tabs { display:flex; gap:6px; margin:0 0 8px; flex-wrap:wrap; align-items:center; }
-  #teach .tabs button { padding:8px 14px; background:transparent; color:var(--fg); border:1px solid var(--line); font-weight:500; }
-  #teach .tabs button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  #teach .who { font-size:.85rem; opacity:.8; margin:0 0 8px; }
-  #chatlog { height:260px; overflow-y:auto; border:1px solid var(--line); border-radius:10px; padding:8px; background:var(--bg); font-size:.95rem; }
-  #chatlog p { margin:0 0 6px; overflow-wrap:anywhere; } #chatlog b { color:var(--accent); } #chatlog .me b { color:var(--ok); } #chatlog .sys { opacity:.7; font-size:.85rem; }
-  #chatform { display:flex; gap:8px; margin-top:8px; } #chatform input { flex:1; font:inherit; padding:10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg); }
-  #tools { display:flex; gap:6px; flex-wrap:wrap; align-items:center; margin:0 0 8px; }
-  #tools button { padding:7px 10px; font-size:.9rem; } #tools button.on { background:var(--accent); color:#fff; border-color:var(--accent); }
-  #tools .sw { width:26px; height:26px; padding:0; border-radius:50%; border:2px solid var(--line); } #tools .sw.on { outline:3px solid var(--accent); outline-offset:1px; }
-  #boardwrap { position:relative; background:#fff; border:1px solid var(--line); border-radius:10px; overflow:hidden; touch-action:none; }
-  #board { display:block; width:100%; height:auto; aspect-ratio:4/3; cursor:crosshair; touch-action:none; }
-  #textin { position:absolute; display:none; font:inherit; padding:2px 4px; border:1px dashed #666; background:#fffbe6; color:#000; min-width:120px; }
-  #lockmsg { font-size:.85rem; margin:6px 0 0; min-height:1.2em; color:var(--bad); }
 
-  /* reading help */
-  #learn { margin:14px 0 0; }
-  #learn .lrn-bar { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
-  #learn .lrn-bar button { padding:10px 14px; }
-  #learn .lrn-info { font-size:.85rem; opacity:.8; margin:8px 0 0; min-height:1.2em; }
-  #learn details { margin-top:10px; }
-  .lrn-panel { display:none; margin-top:10px; background:#0f1b2d; color:#f3efe2; border:3px solid #d9b34a; border-radius:10px; padding:12px; font-size:1rem; }
-  .lrn-panel.on { display:block; }
-  .lrn-panel button { font-size:.95rem; }
-  .lrn-panel button.ghost { color:#f3efe2; border-color:#5b6a86; padding:6px 10px; }
-  .lrn-head { display:flex; justify-content:space-between; align-items:center; gap:8px; margin:0 0 8px; }
-  .lrn-tag { font:700 .7rem/1 ui-monospace, monospace; letter-spacing:.08em; opacity:.8; }
-  .lrn-nav { display:flex; gap:6px; align-items:center; font-size:.85rem; }
-  .lrn-han { font-size:1.15rem; white-space:pre-line; margin:0 0 8px; overflow-wrap:anywhere; }
-  .lrn-en { font-size:1.2rem; font-weight:600; white-space:pre-line; margin:0 0 6px; color:#fff; }
-  .lrn-dim { font-weight:400; opacity:.8; font-size:1rem; }
-  .lrn-small { font-size:.75rem; opacity:.75; margin:2px 0 8px; white-space:pre-line; }
-  .lrn-chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:8px; }
-  .lrn-chip { background:transparent; color:#f3efe2; border:1px solid #6fcf97; border-radius:999px; padding:6px 12px; font-weight:500; cursor:pointer; }
-  .lrn-chip.unk { border-color:#8b94a8; border-style:dashed; }
-  .lrn-chip.saved { background:#1f6b3a; border-color:#6fcf97; }
-  .lrn-chip.lrn-line { border-color:#d9b34a; }
-  .lrn-edit { margin-top:10px; display:flex; gap:8px; flex-wrap:wrap; align-items:end; }
-  .lrn-edit label { flex:1 1 220px; font-size:.9rem; } .lrn-edit input { width:100%; font:inherit; padding:8px; border-radius:8px; border:1px solid #5b6a86; background:#0a1220; color:#fff; }
-  .lrn-none { margin:6px 0; } .lrn-count { opacity:.7; font-size:.85rem; margin:0 0 6px; }
-  .lrn-card { font-size:1.5rem; text-align:center; white-space:pre-line; padding:22px 8px; overflow-wrap:anywhere; }
-  .lrn-rate { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-top:12px; }
-  .lrn-list { list-style:none; margin:0; padding:0; max-height:50vh; overflow:auto; }
-  .lrn-list li { display:flex; gap:10px; align-items:center; padding:6px 0; border-bottom:1px solid #2a3750; }
-  .lrn-list .lrn-w { flex:1 1 40%; overflow-wrap:anywhere; } .lrn-list .lrn-m { flex:1 1 40%; opacity:.85; overflow-wrap:anywhere; }
-  @media (pointer:coarse) {
-    body.playing #learn .lrn-bar, body.playing #learn .lrn-info, body.playing #learn details { display:none; }
-    body.playing .lrn-panel.on { position:fixed; left:8px; right:8px; bottom:8px; z-index:9; max-height:46vh; overflow:auto; margin:0; box-shadow:0 8px 30px #000a; }
-  }
-  .hide { display:none !important; }
-
-</style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <!-- pixelarticons (MIT, Gerrit Halfmann) -->
+  <symbol id="i-gamepad" viewBox="0 0 24 24"><path d="M4 4h16v2H4zm0 14h16v2H4zM2 6h2v12H2zm18 0h2v12h-2zM8 9h2v6H8z"/><path d="M6 11h6v2H6zm8-2h2v2h-2zm2 4h2v2h-2z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M4 4h6v2H4zm0 14h10v2H4zM20 8h2v6h-2zM2 6h2v12H2zm8 0h10v2H10zm12 12v2h-6v-2z"/><path d="M18 16h2v6h-2z"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2z"/><path d="M12 8h6v2h-6z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M15 11h-2V9h2zm0 4h-2v-2h2zm-2 2h-2v-2h2zm0-8h-2V7h2zm-2-2H9V5h2zM9 21H7V3h2zm6-8h2v-2h-2zm-6 4h2v2H9z"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M20 2H4v2h16zm0 14H6v2h14zm2-12h-2v12h2zM4 4H2v18h2zm2 14H4v2h2zm0-6h4v2H6zm0-4h8v2H6z"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M5 2h6v2H5zm10 0h4v2h-4zM5 10h6v2H5zm10 0h4v2h-4zm4-6h2v6h-2zm-8 0h2v6h-2zM3 4h2v6H3zM0 18h2v4H0zm14 0h2v4h-2zm8 0h2v4h-2zM4 14h8v2H4zm12 0h4v2h-4zM2 16h2v2H2zm10 0h2v2h-2zm8 0h2v2h-2z"/></symbol>
+  <symbol id="i-snow" viewBox="0 0 24 24"><path d="M13 24h-2v-2h2v2Zm-2-2H9v-2H7v2H2v-5h2v3h3v-2h2v-2h2v6Zm4-4h2v2h-2v2h-2v-6h2v2Zm7 4h-5v-2h3v-3h2v5ZM4 15H2v-2h6v2H6v2H4v-2Zm18 0h-2v2h-2v-2h-2v-2h6v2ZM2 13H0v-2h2v2Zm22 0h-2v-2h2v2ZM6 9h2v2H2V9h2V7h2v2Zm14 0h2v2h-6V9h2V7h2v2Zm-9-1H9V6H7V4h2V2h2v6Zm4-4h2V2h5v5h-2V4h-3v2h-2v2h-2V2h2v2ZM7 4H4v3H2V2h5v2Zm6-2h-2V0h2v2Z"/></symbol>
+</svg>
 <main>
-  <h1>Pokémon Klondike Version online</h1>
-  <p class="lead">An unofficial fan project. You need your own copy of Pokémon FireRed (US, version 1.0) and the patch file. The game is made and played in this page, on your device. Your game file and the patch are never uploaded. If you sign in with a name and a password, your save file is kept for you on the server, locked with a key made from your password (the server cannot open it), so you can carry on from another device. Where you stand on the map is also sent, so that the people on your server can be seen walking in your game.</p>
+  <header class="hero"><div class="hero-in"><span class="hero-badge"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg></span><h1>Pokémon Klondike Version online</h1></div><svg class="flake" aria-hidden="true"><use href="#i-snow"/></svg></header>
+  <p class="lead"><strong>An unofficial fan project.</strong> You need your own copy of Pokémon FireRed (US, version 1.0) and the patch file. The game is made and played in this page, on your device. Your game file and the patch are never uploaded. If you sign in with a name and a password, your save file is kept for you on the server, locked with a key made from your password (the server cannot open it), so you can carry on from another device. Where you stand on the map is also sent, so that the people on your server can be seen walking in your game.</p>
 
   <section id="setup">
-    <label class="drop" id="dropRom"><strong>1. Your Pokémon FireRed (US) file</strong><span id="romInfo">Drop it here or tap to choose (.gba)</span><input type="file" id="rom" accept=".gba,.bin,.rom"></label>
-    <label class="drop" id="dropPatch"><strong>2. The patch file</strong><span id="patchInfo">Drop it here or tap to choose (.bps)</span><input type="file" id="patch" accept=".bps"></label>
+    <label class="drop" id="dropRom"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-folder"/></svg></span><strong>1. Your Pokémon FireRed (US) file</strong><span id="romInfo">Drop it here or tap to choose (.gba)</span><input type="file" id="rom" accept=".gba,.bin,.rom"></label>
+    <label class="drop" id="dropPatch"><span class="tile"><svg class="i" aria-hidden="true"><use href="#i-file"/></svg></span><strong>2. The patch file</strong><span id="patchInfo">Drop it here or tap to choose (.bps)</span><input type="file" id="patch" accept=".bps"></label>
     <div class="row">
       <label>Your name<input id="name" maxlength="12" value="" placeholder="Leave empty to play as a guest" autocomplete="username" autocapitalize="off"></label>
       <label>Password<input id="pw" type="password" maxlength="64" value="" placeholder="A new name takes this one" autocomplete="current-password"></label>
     </div>
-    <p class="hint" style="font-size:.85rem;margin:0 0 12px">A name that has not been used yet becomes yours with the password you type. There is no way to reset it, so pick one you will remember. Guests cannot keep a save.</p>
-    <div style="font-size:.9rem;margin:0 0 6px">Server (friends pick the same one)</div>
+    <p class="hint">A name that has not been used yet becomes yours with the password you type. There is no way to reset it, so pick one you will remember. Guests cannot keep a save.</p>
+    <div class="lbl"><svg class="i" aria-hidden="true"><use href="#i-users"/></svg>Server (friends pick the same one)</div>
     <div id="servers" class="row" role="radiogroup" aria-label="Server"></div>
-    <button class="wide" id="go" disabled>Play</button>
+    <button class="wide" id="go" disabled><svg class="i" aria-hidden="true"><use href="#i-play"/></svg>Play</button>
     <button class="wide ghost" id="boardonly" style="margin-top:10px">Chat and whiteboard only (no game file needed)</button>
     <p id="msg" role="status"></p>
   </section>
@@ -204,7 +69,7 @@
     <p>You can see the other players walk around on the same map. You can chat and share a whiteboard with the room below the game.</p>
   </section>
 
-  <div id="teachbar"><button class="ghost" id="teachtoggle">Chat and whiteboard <span id="unread"></span></button></div>
+  <div id="teachbar"><button class="ghost" id="teachtoggle"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Chat and whiteboard <span id="unread"></span></button></div>
   <section id="teach" aria-label="Chat and whiteboard">
     <div class="tabs"><button id="tabchat" class="on">Chat</button><button id="tabboard">Whiteboard</button><button class="ghost" id="teachleave" style="margin-left:auto">Leave</button></div>
     <p class="who" id="who"></p>

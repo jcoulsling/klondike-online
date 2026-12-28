@@ -18,7 +18,7 @@ const MAX_IN_ROOM = 30;              // people in a room, counting those who onl
 const MAX_POINTS = 60000;            // points of whiteboard drawing a room keeps
 const MAX_CHAT = 60;                 // chat lines a room keeps for people who arrive later
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.wasm': 'application/wasm',
-                '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
+                '.css': 'text/css', '.woff2': 'font/woff2', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.txt': 'text/plain; charset=utf-8' };
 
 function body(req, limit) {
   return new Promise((resolve, reject) => {

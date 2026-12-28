@@ -232,12 +232,12 @@
     var head = el('div', 'lrn-head');
     head.appendChild(el('span', 'lrn-tag', 'DIALOGUE'));
     var nav = el('span', 'lrn-nav');
-    var up = el('button', 'ghost', '▲'), dn = el('button', 'ghost', '▼');
+    var up = el('button', 'ghost lrn-step lrn-up', '▲'), dn = el('button', 'ghost lrn-step lrn-dn', '▼');
     up.setAttribute('aria-label', 'Newer line'); dn.setAttribute('aria-label', 'Older line');
     up.disabled = curIdx <= 0; dn.disabled = curIdx >= cur.length - 1;
     up.onclick = function () { curIdx--; render(); }; dn.onclick = function () { curIdx++; render(); };
-    nav.appendChild(up); nav.appendChild(el('span', '', (curIdx + 1) + '/' + cur.length)); nav.appendChild(dn);
-    var x = el('button', 'ghost', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { cur = []; box.className = 'lrn-panel'; box.textContent = ''; };
+    nav.appendChild(up); nav.appendChild(el('span', 'lrn-pos', (curIdx + 1) + '/' + cur.length)); nav.appendChild(dn);
+    var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { cur = []; box.className = 'lrn-panel'; box.textContent = ''; };
     nav.appendChild(x); head.appendChild(nav); box.appendChild(head);
     var shown = friendly(c.text);
     box.appendChild(el('div', 'lrn-han', shown));
@@ -252,7 +252,8 @@
     var chips = el('div', 'lrn-chips');
     tokensOf(c.text).forEach(function (w) {
       var g = glossFor(w), saved = !!findCard(cardId(w, 'word'));
-      var b = el('button', 'lrn-chip' + (saved ? ' saved' : '') + (g ? '' : ' unk'), (saved ? '✓ ' : '') + w);
+      var b = el('button', 'lrn-chip' + (saved ? ' saved' : '') + (g ? '' : ' unk'), w);
+      if (saved) b.insertBefore(el('span', 'lrn-ic'), b.firstChild);
       b.onclick = function () {
         if (saved) { removeCard(cardId(w, 'word')); render(); updateCount(); return; }
         if (g) { addCard(w, g, 'word', shown); render(); updateCount(); return; }
@@ -261,7 +262,8 @@
       chips.appendChild(b);
     });
     var lineSaved = !!findCard(cardId(c.text, 'line')) || (row && !!findCard(cardId(row.han, 'line')));
-    var sv = el('button', 'lrn-chip lrn-line' + (lineSaved ? ' saved' : ''), lineSaved ? '✓ Line saved' : '+ Save line');
+    var sv = el('button', 'lrn-chip lrn-line' + (lineSaved ? ' saved' : ''), lineSaved ? 'Line saved' : 'Save line');
+    sv.insertBefore(el('span', 'lrn-ic' + (lineSaved ? '' : ' plus')), sv.firstChild);
     sv.onclick = function () {
       var han = row && row.han ? friendly(row.han) : shown, en = row ? friendly(row.english) : '';
       if (!row || row.han === row.english) { editing = '\u0000line'; render(); setTimeout(function () { var i = $('lrnGloss'); if (i) i.focus(); }, 0); return; }
@@ -272,7 +274,7 @@
       var form = el('form', 'lrn-edit');
       var lab = el('label', '', editing === '\u0000line' ? 'What does this line mean?' : 'What does “' + editing + '” mean?');
       var inp = el('input'); inp.id = 'lrnGloss'; inp.maxLength = 200; inp.autocomplete = 'off';
-      var ok = el('button', '', 'Save'), no = el('button', 'ghost', 'Cancel'); no.type = 'button';
+      var ok = el('button', 'lrn-ok', 'Save'), no = el('button', 'ghost', 'Cancel'); no.type = 'button';
       no.onclick = function () { editing = null; render(); };
       form.onsubmit = function (ev) {
         ev.preventDefault(); var v = inp.value.trim(); if (!v) return;
@@ -294,7 +296,11 @@
 
   /* ---------- review ---------- */
   var rv = { list: [], i: 0, shown: false };
-  function updateCount() { var n = dueCards().length; $('lrnReview').textContent = 'Review' + (n ? ' (' + n + ' due)' : ''); $('lrnSaved').textContent = 'Saved (' + cards.length + ')'; }
+  function updateCount() {
+    var n = dueCards().length, r = $('lrnReview'), sb = $('lrnSaved');
+    r.textContent = 'Review'; if (n) { r.appendChild(document.createTextNode(' ')); r.appendChild(el('span', 'lrn-badge', '(' + n + ' due)')); }
+    sb.textContent = 'Saved '; sb.appendChild(el('span', 'lrn-badge lrn-badge-quiet', '(' + cards.length + ')'));
+  }
   function openReview() {
     rv.list = dueCards(); rv.i = 0; rv.shown = false;
     var box = $('lrnPanel'); box.className = 'lrn-panel on'; cur = [];
@@ -303,19 +309,19 @@
   function drawReview() {
     var box = $('lrnPanel'); box.textContent = '';
     var head = el('div', 'lrn-head'); head.appendChild(el('span', 'lrn-tag', 'REVIEW'));
-    var x = el('button', 'ghost', '✕'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; updateCount(); }; head.appendChild(x); box.appendChild(head);
-    if (rv.i >= rv.list.length) { box.appendChild(el('p', 'lrn-none', rv.list.length ? 'Done for now. Well done.' : (cards.length ? 'Nothing is due. Come back later.' : 'No saved words yet. Tap Translate in the game, then tap words to save them.'))); return; }
+    var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; updateCount(); }; head.appendChild(x); box.appendChild(head);
+    if (rv.i >= rv.list.length) { box.appendChild(el('p', 'lrn-none' + ((rv.list.length || cards.length) ? ' lrn-done' : ''), rv.list.length ? 'Done for now. Well done.' : (cards.length ? 'Nothing is due. Come back later.' : 'No saved words yet. Tap Translate in the game, then tap words to save them.'))); return; }
     var c = rv.list[rv.i];
     box.appendChild(el('div', 'lrn-count', (rv.i + 1) + ' of ' + rv.list.length));
     if (!rv.shown) {
       box.appendChild(el('div', 'lrn-card', c.han));
-      var s = el('button', 'wide', 'Show answer'); s.onclick = function () { rv.shown = true; drawReview(); }; box.appendChild(s);
+      var s = el('button', 'wide lrn-show', 'Show answer'); s.onclick = function () { rv.shown = true; drawReview(); }; box.appendChild(s);
     } else {
       box.appendChild(el('div', 'lrn-card', c.english));
       if (c.context) box.appendChild(el('div', 'lrn-small', c.context));
       var row = el('div', 'lrn-rate');
       [['Again', 0], ['Hard', 1], ['Good', 2], ['Easy', 3]].forEach(function (p) {
-        var b = el('button', p[1] === 0 ? 'ghost' : '', p[0]); b.onclick = function () { grade(c, p[1]); rv.i++; rv.shown = false; updateCount(); drawReview(); }; row.appendChild(b);
+        var b = el('button', 'lrn-r lrn-r' + p[1], p[0]); b.onclick = function () { grade(c, p[1]); rv.i++; rv.shown = false; updateCount(); drawReview(); }; row.appendChild(b);
       });
       box.appendChild(row);
     }
@@ -323,12 +329,12 @@
   function openSaved() {
     var box = $('lrnPanel'); box.className = 'lrn-panel on'; box.textContent = ''; cur = [];
     var head = el('div', 'lrn-head'); head.appendChild(el('span', 'lrn-tag', 'SAVED'));
-    var x = el('button', 'ghost', '✕'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; }; head.appendChild(x); box.appendChild(head);
+    var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { box.className = 'lrn-panel'; box.textContent = ''; }; head.appendChild(x); box.appendChild(head);
     if (!cards.length) { box.appendChild(el('p', 'lrn-none', 'Nothing saved yet.')); return; }
     var ul = el('ul', 'lrn-list');
     cards.slice().reverse().forEach(function (c) {
       var li = el('li'); li.appendChild(el('span', 'lrn-w', c.han)); li.appendChild(el('span', 'lrn-m', c.english));
-      var d = el('button', 'ghost', 'Remove'); d.onclick = function () { removeCard(c.id); openSaved(); updateCount(); }; li.appendChild(d); ul.appendChild(li);
+      var d = el('button', 'ghost lrn-rm', 'Remove'); d.onclick = function () { removeCard(c.id); openSaved(); updateCount(); }; li.appendChild(d); ul.appendChild(li);
     });
     box.appendChild(ul);
   }
