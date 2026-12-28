@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#1c5a4a">
+<meta name="theme-color" content="#10231f">
 <link rel="stylesheet" href="look.css">
 <link rel="stylesheet" href="learn.css">
-<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2032%2032%22%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%2215%22%20fill%3D%22%23222%22/%3E%3Cpath%20d%3D%22M1%2016a15%2015%200%200%201%2030%200z%22%20fill%3D%22%23e3202b%22/%3E%3Cpath%20d%3D%22M1%2016a15%2015%200%200%200%2030%200z%22%20fill%3D%22%23fff%22/%3E%3Crect%20x%3D%221%22%20y%3D%2214.5%22%20width%3D%2230%22%20height%3D%223%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%225.5%22%20fill%3D%22%23222%22/%3E%3Ccircle%20cx%3D%2216%22%20cy%3D%2216%22%20r%3D%223.2%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%3E%3Crect%20width%3D%2224%22%20height%3D%2224%22%20rx%3D%223%22%20fill%3D%22%230f7f76%22/%3E%3Cg%20fill%3D%22%23fff%22%3E%3Cpath%20d%3D%22M4%204h16v2H4zm0%2014h16v2H4zM2%206h2v12H2zm18%200h2v12h-2zM8%209h2v6H8z%22/%3E%3Cpath%20d%3D%22M6%2011h6v2H6zm8-2h2v2h-2zm2%204h2v2h-2z%22/%3E%3C/g%3E%3C/svg%3E">
 <title>Pokémon Klondike Version online</title>
 
 </head>
@@ -22,7 +22,7 @@
   <symbol id="i-snow" viewBox="0 0 24 24"><path d="M13 24h-2v-2h2v2Zm-2-2H9v-2H7v2H2v-5h2v3h3v-2h2v-2h2v6Zm4-4h2v2h-2v2h-2v-6h2v2Zm7 4h-5v-2h3v-3h2v5ZM4 15H2v-2h6v2H6v2H4v-2Zm18 0h-2v2h-2v-2h-2v-2h6v2ZM2 13H0v-2h2v2Zm22 0h-2v-2h2v2ZM6 9h2v2H2V9h2V7h2v2Zm14 0h2v2h-6V9h2V7h2v2Zm-9-1H9V6H7V4h2V2h2v6Zm4-4h2V2h5v5h-2V4h-3v2h-2v2h-2V2h2v2ZM7 4H4v3H2V2h5v2Zm6-2h-2V0h2v2Z"/></symbol>
 </svg>
 <main>
-  <header class="hero"><div class="hero-in"><span class="hero-badge"><svg class="i" aria-hidden="true"><use href="#i-gamepad"/></svg></span><h1>Pokémon Klondike Version online</h1></div><svg class="flake" aria-hidden="true"><use href="#i-snow"/></svg></header>
+  <header class="hero"><svg class="i hero-ico" aria-hidden="true"><use href="#i-gamepad"/></svg><h1>Pokémon Klondike Version online</h1><div class="ribbon" aria-hidden="true"></div></header>
   <p class="lead"><strong>An unofficial fan project.</strong> You need your own copy of Pokémon FireRed (US, version 1.0) and the patch file. The game is made and played in this page, on your device. Your game file and the patch are never uploaded. If you sign in with a name and a password, your save file is kept for you on the server, locked with a key made from your password (the server cannot open it), so you can carry on from another device. Where you stand on the map is also sent, so that the people on your server can be seen walking in your game.</p>
 
   <section id="setup">
@@ -69,6 +69,7 @@
     <p>You can see the other players walk around on the same map. You can chat and share a whiteboard with the room below the game.</p>
   </section>
 
+  <aside class="side">
   <div id="teachbar"><button class="ghost" id="teachtoggle"><svg class="i" aria-hidden="true"><use href="#i-chat"/></svg>Chat and whiteboard <span id="unread"></span></button></div>
   <section id="teach" aria-label="Chat and whiteboard">
     <div class="tabs"><button id="tabchat" class="on">Chat</button><button id="tabboard">Whiteboard</button><button class="ghost" id="teachleave" style="margin-left:auto">Leave</button></div>
@@ -88,6 +89,7 @@
       <p id="lockmsg" role="status"></p>
     </div>
   </section>
+  </aside>
 
   <small>This page does not contain, host or share any game. The emulator is mGBA (MPL 2.0, mgba.io). A note on the use of an LLM (AI assistant): this page and its server were written with the help of Claude, an AI assistant from Anthropic, and checked by running them.</small>
 </main>
@@ -506,7 +508,7 @@
 (function () {
   'use strict';
   var $ = function (id) { return document.getElementById(id); };
-  var W = 1000, H = 750, COLOURS = ['#111111', '#d32f2f', '#1565c0', '#2e7d32', '#ef6c00', '#6a1b9a', '#6d4c41'];
+  var W = 1000, H = 750, COLOURS = ['#111111', '#d32f2f', '#1565c0', '#2e7d32', '#0f7f76', '#6a1b9a', '#6d4c41'];
   var cv = $('board'), ctx = cv.getContext('2d');
   var myId = 0, hostId = 0, locked = false, boardOnly = false, joined = false, people = {};
   var strokes = [], byKey = {};           // what is on the board: {key, k, c, w, p, s}

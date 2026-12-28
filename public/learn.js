@@ -236,7 +236,7 @@
     up.setAttribute('aria-label', 'Newer line'); dn.setAttribute('aria-label', 'Older line');
     up.disabled = curIdx <= 0; dn.disabled = curIdx >= cur.length - 1;
     up.onclick = function () { curIdx--; render(); }; dn.onclick = function () { curIdx++; render(); };
-    nav.appendChild(up); nav.appendChild(el('span', 'lrn-pos', (curIdx + 1) + '/' + cur.length)); nav.appendChild(dn);
+    nav.appendChild(up); nav.appendChild(el('span', 'lrn-pos', (curIdx + 1) + ' of ' + cur.length)); nav.appendChild(dn);
     var x = el('button', 'ghost lrn-x', '✕'); x.setAttribute('aria-label', 'Close'); x.onclick = function () { cur = []; box.className = 'lrn-panel'; box.textContent = ''; };
     nav.appendChild(x); head.appendChild(nav); box.appendChild(head);
     var shown = friendly(c.text);
